@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import moment from 'moment'
 import './EventCard.css'
@@ -18,7 +18,9 @@ export default function EventCard({ event, onUpdate }) {
         await api.post(`/events/${event.id}/rsvp/`)
       }
       if (onUpdate) onUpdate()
-    } catch { /* ignore */ }
+    } catch (err) {
+      console.error('RSVP failed:', err)
+    }
   }
 
   return (

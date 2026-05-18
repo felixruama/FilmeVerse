@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import MovieCard from '../components/MovieCard'
 import EventCard from '../components/EventCard'
@@ -24,11 +24,37 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user) return
-    setBio(profile?.bio || '')
-    loadData()
-  }, [profile])
+    const loadData = async () => {
+      setLoading(true)
+      try {
+        const [reviewsRes, meRes, watchedRes, eventsRes] = await Promise.all([
+          api.get('/accounts/me/reviews/'),
+          api.get('/auth/me/'),
+          api.get('/accounts/me/watched/'),
+          api.get('/events/?filter=mine'),
+        ])
 
-  const loadData = async () => {
+        setRecentReviews(reviewsRes.data.slice(0, 5))
+
+        const favIds = meRes.data.profile?.favorite_movies || []
+        if (favIds.length > 0) {
+          const moviesRes = await api.get('/catalog/movies/')
+          setFavoriteMovies(moviesRes.data.filter(m => favIds.includes(m.id)))
+        } else {
+          setFavoriteMovies([])
+        }
+
+        setWatchedMovies(watchedRes.data.slice(0, 10))
+        setMyEvents(eventsRes.data)
+      } catch (err) {
+        console.error('Failed to load profile data:', err)
+      }
+      setLoading(false)
+    }
+    loadData()
+  }, [user])
+
+  const refreshData = async () => {
     setLoading(true)
     try {
       const [reviewsRes, meRes, watchedRes, eventsRes] = await Promise.all([
@@ -50,7 +76,9 @@ export default function Profile() {
 
       setWatchedMovies(watchedRes.data.slice(0, 10))
       setMyEvents(eventsRes.data)
-    } catch {}
+    } catch (err) {
+      console.error('Failed to refresh profile data:', err)
+    }
     setLoading(false)
   }
 
@@ -65,7 +93,11 @@ export default function Profile() {
       const meRes = await api.get('/auth/me/')
       updateProfile(meRes.data.profile)
       setEditing(false)
-    } catch {}
+      setAvatarFile(null)
+    } catch (err) {
+      console.error('Failed to save profile:', err)
+      alert('Failed to save profile. Please try again.')
+    }
   }
 
   const handleAvatarChange = (e) => {
@@ -76,7 +108,7 @@ export default function Profile() {
   }
 
   const handleFavoriteToggle = () => {
-    loadData()
+    refreshData()
   }
 
   const openFollowModal = async (type) => {
@@ -84,8 +116,16 @@ export default function Profile() {
     try {
       const res = await api.get(`/accounts/users/${user.id}/${type}/`)
       setFollowModalUsers(res.data)
-    } catch { setFollowModalUsers([]) }
+    } catch (err) {
+      console.error('Failed to load follow list:', err)
+      setFollowModalUsers([])
+    }
     setShowFollowModal(true)
+  }
+
+  const startEditing = () => {
+    setBio(profile?.bio || '')
+    setEditing(true)
   }
 
   if (!user || !profile) {
@@ -163,7 +203,7 @@ export default function Profile() {
               ) : (
                 <p className="profile-bio-empty">No bio yet</p>
               )}
-              <button className="btn btn-outline-light btn-sm" onClick={() => setEditing(true)}>
+              <button className="btn btn-outline-light btn-sm" onClick={startEditing}>
                 Edit Profile
               </button>
             </div>
@@ -224,7 +264,7 @@ export default function Profile() {
             <section className="profile-section mt-4">
               <h3 className="section-subtitle">My Events</h3>
               {myEvents.slice(0, 5).map(event => (
-                <EventCard key={event.id} event={event} onUpdate={loadData} />
+                <EventCard key={event.id} event={event} onUpdate={refreshData} />
               ))}
             </section>
           )}

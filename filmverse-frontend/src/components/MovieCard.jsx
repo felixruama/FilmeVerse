@@ -1,31 +1,25 @@
-import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import './MovieCard.css'
 
 export default function MovieCard({ movie, isFavorite, onFavoriteToggle }) {
   const navigate = useNavigate()
   const { isAuthenticated, openLoginModal } = useAuth()
-  const [fav, setFav] = useState(isFavorite)
-
-  useEffect(() => {
-    setFav(isFavorite)
-  }, [isFavorite])
 
   const handleFavorite = async (e) => {
     e.stopPropagation()
     if (!isAuthenticated) { openLoginModal(); return }
     try {
-      if (fav) {
+      if (isFavorite) {
         await api.delete(`/accounts/favorites/${movie.id}/`)
-        setFav(false)
       } else {
         await api.post(`/accounts/favorites/${movie.id}/`)
-        setFav(true)
       }
       if (onFavoriteToggle) onFavoriteToggle(movie.id)
-    } catch {}
+    } catch (err) {
+      console.error('Favorite toggle failed:', err)
+    }
   }
 
   const imdbRating = movie.imdb_rating || '—'
@@ -37,23 +31,23 @@ export default function MovieCard({ movie, isFavorite, onFavoriteToggle }) {
           <img src={movie.poster_url} alt={movie.title} />
         ) : (
           <div className="poster-placeholder">
-            <span>🎬</span>
+            <span>&#127909;</span>
             <small>{movie.title}</small>
           </div>
         )}
         <button
-          className={`favorite-btn ${fav ? 'favorited' : ''}`}
+          className={`favorite-btn ${isFavorite ? 'favorited' : ''}`}
           onClick={handleFavorite}
-          title={fav ? 'Remove from favorites' : 'Add to favorites'}
+          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
         >
-          {fav ? '\u2665' : '\u2661'}
+          {isFavorite ? '\u2665' : '\u2661'}
         </button>
       </div>
       <div className="movie-info">
         <h6 className="movie-title">{movie.title}</h6>
         <div className="movie-meta">
           <span className="movie-year">{movie.year}</span>
-          <span className="movie-rating text-warning">{imdbRating} ★</span>
+          <span className="movie-rating text-warning">{imdbRating} &#9733;</span>
         </div>
         <div className="movie-genres">
           {movie.genres?.slice(0, 3).map(g => (

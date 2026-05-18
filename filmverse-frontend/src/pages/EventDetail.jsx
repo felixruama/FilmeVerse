@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import moment from 'moment'
 import './EventDetail.css'
@@ -14,17 +14,26 @@ export default function EventDetail() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const fetchEvent = async () => {
+      try {
+        const res = await api.get(`/events/${id}/`)
+        setEvent(res.data)
+      } catch (err) {
+        console.error('Failed to load event:', err)
+        navigate('/eventos')
+      }
+      setLoading(false)
+    }
     fetchEvent()
-  }, [id])
+  }, [id, navigate])
 
-  const fetchEvent = async () => {
+  const refreshEvent = async () => {
     try {
       const res = await api.get(`/events/${id}/`)
       setEvent(res.data)
-    } catch {
-      navigate('/eventos')
+    } catch (err) {
+      console.error('Failed to refresh event:', err)
     }
-    setLoading(false)
   }
 
   const handleRsvp = async () => {
@@ -35,8 +44,10 @@ export default function EventDetail() {
       } else {
         await api.post(`/events/${id}/rsvp/`)
       }
-      fetchEvent()
-    } catch {}
+      refreshEvent()
+    } catch (err) {
+      console.error('RSVP failed:', err)
+    }
   }
 
   const handleDelete = async () => {
@@ -44,7 +55,9 @@ export default function EventDetail() {
     try {
       await api.delete(`/events/${id}/`)
       navigate('/eventos')
-    } catch {}
+    } catch (err) {
+      console.error('Failed to delete event:', err)
+    }
   }
 
   if (loading) {
@@ -89,7 +102,7 @@ export default function EventDetail() {
         <div className="event-detail-row">
           <span className="event-detail-label">Visibility</span>
           <span className="event-detail-value">
-            {event.is_private ? '🔒 Private' : '🌐 Public'}
+            {event.is_private ? 'Private' : 'Public'}
           </span>
         </div>
         <div className="event-detail-row">

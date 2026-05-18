@@ -1,15 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import './HamburgerMenu.css'
 
 export default function HamburgerMenu({ isOpen, onClose }) {
   const { isAuthenticated, isStaff, logout } = useAuth()
-  const navigate = useNavigate()
 
   const handleLogout = async () => {
     await logout()
     onClose()
-    navigate('/')
   }
 
   return (

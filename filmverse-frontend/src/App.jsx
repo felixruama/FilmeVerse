@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { AuthProvider, useAuth } from './context/AuthContext'
+import { useState, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import { useAuth } from './hooks/useAuth'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoginModal from './components/LoginModal'
 import Navbar from './components/Navbar'
@@ -19,6 +20,20 @@ import Chat from './pages/Chat'
 import ImportMovies from './pages/ImportMovies'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.css'
+
+function Redirect({ to }) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    navigate(to, { replace: true })
+  }, [navigate, to])
+  return (
+    <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+      <div className="spinner-border text-warning" role="status">
+        <span className="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  )
+}
 
 function AppLayout() {
   const [hamburgerOpen, setHamburgerOpen] = useState(false)
@@ -49,8 +64,8 @@ function AppLayout() {
         <div className="container py-3">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
-            <Route path="/register" element={isAuthenticated ? <Navigate to="/" replace /> : <Register />} />
+            <Route path="/login" element={isAuthenticated ? <Redirect to="/" /> : <Login />} />
+            <Route path="/register" element={isAuthenticated ? <Redirect to="/" /> : <Register />} />
             <Route path="/filme/:id" element={<MovieDetail />} />
             <Route path="/eventos" element={<Events />} />
             <Route path="/eventos/criar" element={<ProtectedRoute><CreateEvent /></ProtectedRoute>} />
@@ -60,7 +75,7 @@ function AppLayout() {
             <Route path="/mensagens" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
             <Route path="/mensagens/:userId" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
             <Route path="/importar" element={<ProtectedRoute><ImportMovies /></ProtectedRoute>} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Redirect to="/" />} />
           </Routes>
         </div>
       </div>

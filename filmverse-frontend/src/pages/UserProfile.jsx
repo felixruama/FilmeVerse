@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import MovieCard from '../components/MovieCard'
 import './Profile.css'
@@ -17,10 +17,33 @@ export default function UserProfile() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    loadUser()
-  }, [id])
+    const loadUser = async () => {
+      try {
+        const res = await api.get(`/accounts/users/${id}/`)
+        setUserData(res.data.user)
+        setProfileData(res.data.profile)
 
-  const loadUser = async () => {
+        if (currentUser && currentUser.id !== parseInt(id)) {
+          const meRes = await api.get('/auth/me/')
+          const following = meRes.data.profile?.following || []
+          setIsFollowing(following.includes(parseInt(id)))
+        }
+
+        const favIds = res.data.profile?.favorite_movies || []
+        if (favIds.length > 0) {
+          const moviesRes = await api.get('/catalog/movies/')
+          setFavoriteMovies(moviesRes.data.filter(m => favIds.includes(m.id)))
+        }
+      } catch (err) {
+        console.error('Failed to load user profile:', err)
+        navigate('/')
+      }
+      setLoading(false)
+    }
+    loadUser()
+  }, [id, currentUser, navigate])
+
+  const refreshUser = async () => {
     try {
       const res = await api.get(`/accounts/users/${id}/`)
       setUserData(res.data.user)
@@ -37,10 +60,9 @@ export default function UserProfile() {
         const moviesRes = await api.get('/catalog/movies/')
         setFavoriteMovies(moviesRes.data.filter(m => favIds.includes(m.id)))
       }
-    } catch {
-      navigate('/')
+    } catch (err) {
+      console.error('Failed to refresh user profile:', err)
     }
-    setLoading(false)
   }
 
   const handleFollow = async () => {
@@ -52,8 +74,10 @@ export default function UserProfile() {
         await api.post(`/accounts/users/${id}/follow/`)
       }
       setIsFollowing(!isFollowing)
-      loadUser()
-    } catch {}
+      refreshUser()
+    } catch (err) {
+      console.error('Follow action failed:', err)
+    }
   }
 
   if (loading) {
@@ -103,7 +127,7 @@ export default function UserProfile() {
                 className={`btn ${isFollowing ? 'btn-success' : 'btn-warning'}`}
                 onClick={handleFollow}
               >
-                {isFollowing ? '✓ Following' : 'Follow'}
+                {isFollowing ? 'Following' : 'Follow'}
               </button>
             </div>
           )}

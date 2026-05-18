@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import EventCard from '../components/EventCard'
 import './Events.css'
@@ -14,10 +14,22 @@ export default function Events() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    const fetchEvents = async () => {
+      setLoading(true)
+      try {
+        const params = new URLSearchParams()
+        if (filter === 'mine') params.set('filter', 'mine')
+        const res = await api.get(`/events/?${params.toString()}`)
+        setEvents(res.data)
+      } catch (err) {
+        console.error('Failed to load events:', err)
+      }
+      setLoading(false)
+    }
     fetchEvents()
   }, [filter])
 
-  const fetchEvents = async () => {
+  const refreshEvents = async () => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
@@ -25,13 +37,15 @@ export default function Events() {
       if (search) params.set('search', search)
       const res = await api.get(`/events/?${params.toString()}`)
       setEvents(res.data)
-    } catch {}
+    } catch (err) {
+      console.error('Failed to load events:', err)
+    }
     setLoading(false)
   }
 
   const handleSearch = (e) => {
     e.preventDefault()
-    fetchEvents()
+    refreshEvents()
   }
 
   return (
@@ -77,7 +91,7 @@ export default function Events() {
       ) : (
         <div className="events-list mt-3">
           {events.map(event => (
-            <EventCard key={event.id} event={event} onUpdate={fetchEvents} />
+            <EventCard key={event.id} event={event} onUpdate={refreshEvents} />
           ))}
         </div>
       )}

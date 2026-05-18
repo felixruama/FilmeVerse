@@ -33,9 +33,6 @@ export default function ChatList({ conversations, activeUserId }) {
             </div>
             <div className="chat-bottom">
               <span className="chat-preview">{conv.last_message || 'Start a conversation'}</span>
-              {conv.unread_count > 0 && (
-                <span className="chat-badge">{conv.unread_count}</span>
-              )}
             </div>
           </div>
         </div>

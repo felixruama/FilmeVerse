@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import MovieCard from '../components/MovieCard'
 import './Home.css'
@@ -8,7 +8,6 @@ import './Home.css'
 export default function Home() {
   const [newMovies, setNewMovies] = useState([])
   const [trendingMovies, setTrendingMovies] = useState([])
-  const [awardedMovies, setAwardedMovies] = useState([])
   const [genres, setGenres] = useState([])
   const [selectedGenre, setSelectedGenre] = useState(null)
   const [favoriteIds, setFavoriteIds] = useState(new Set())
@@ -22,7 +21,9 @@ export default function Home() {
       try {
         const res = await api.get('/catalog/genres/')
         setGenres(res.data)
-      } catch {}
+      } catch (err) {
+        console.error('Failed to load genres:', err)
+      }
     }
     fetchGenres()
   }, [])
@@ -34,16 +35,16 @@ export default function Home() {
         let base = '/catalog/movies/?'
         if (selectedGenre) base += `genre=${selectedGenre}&`
 
-        const [newRes, trendingRes, awardedRes] = await Promise.all([
+        const [newRes, trendingRes] = await Promise.all([
           api.get(base + 'sort=-created_at'),
           api.get(base + 'sort=-review_count'),
-          api.get(base + 'sort=-imdb_rating&min_rating=7.5'),
         ])
 
         setNewMovies(newRes.data)
         setTrendingMovies(trendingRes.data)
-        setAwardedMovies(awardedRes.data)
-      } catch {}
+      } catch (err) {
+        console.error('Failed to load movies:', err)
+      }
       setLoading(false)
     }
     fetchAll()
@@ -56,7 +57,9 @@ export default function Home() {
         const meRes = await api.get('/auth/me/')
         const favIds = meRes.data.profile?.favorite_movies || []
         setFavoriteIds(new Set(favIds))
-      } catch {}
+      } catch (err) {
+        console.error('Failed to load favorites:', err)
+      }
     }
     fetchFavorites()
   }, [isAuthenticated])
@@ -67,7 +70,9 @@ export default function Home() {
       try {
         const res = await api.get('/accounts/followers/reviews/')
         setRecentReviews(res.data.slice(0, 8))
-      } catch {}
+      } catch (err) {
+        console.error('Failed to load friends activity:', err)
+      }
     }
     fetchFriendsActivity()
   }, [isAuthenticated])
@@ -80,6 +85,16 @@ export default function Home() {
       return next
     })
   }
+
+  const genreMovies = useMemo(() => {
+    const all = [...newMovies, ...trendingMovies]
+    const seen = new Set()
+    return all.filter(m => {
+      if (seen.has(m.id)) return false
+      seen.add(m.id)
+      return true
+    })
+  }, [newMovies, trendingMovies])
 
   const renderCarousel = (title, movies) => {
     if (loading) return null
@@ -134,25 +149,21 @@ export default function Home() {
             Genre: {genres.find(g => g.id === selectedGenre)?.name || 'Filtered'}
           </h2>
           <div className="movie-scroll">
-            {[...new Set([...newMovies, ...trendingMovies, ...awardedMovies].map(m => m.id))]
-              .map(id => [...newMovies, ...trendingMovies, ...awardedMovies].find(m => m.id === id))
-              .filter(Boolean)
-              .map(movie => (
-                <MovieCard
-                  key={movie.id}
-                  movie={movie}
-                  isFavorite={favoriteIds.has(movie.id)}
-                  onFavoriteToggle={handleFavoriteToggle}
-                />
-              ))}
+            {genreMovies.map(movie => (
+              <MovieCard
+                key={movie.id}
+                movie={movie}
+                isFavorite={favoriteIds.has(movie.id)}
+                onFavoriteToggle={handleFavoriteToggle}
+              />
+            ))}
           </div>
         </section>
       ) : (
         <>
           {renderCarousel('New Movies', newMovies)}
           {renderCarousel('Trending Movies', trendingMovies)}
-          {renderCarousel('Awarded Movies', awardedMovies)}
-          {newMovies.length === 0 && trendingMovies.length === 0 && awardedMovies.length === 0 && (
+          {newMovies.length === 0 && trendingMovies.length === 0 && (
             <p className="text-muted text-center py-4">
               No movies found{selectedGenre ? ' for this genre' : ''}.
             </p>

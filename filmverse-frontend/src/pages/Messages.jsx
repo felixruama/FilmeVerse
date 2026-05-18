@@ -12,25 +12,29 @@ export default function Messages() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    const loadConversations = async () => {
+      try {
+        const res = await api.get('/messages/')
+        setConversations(res.data)
+      } catch (err) {
+        console.error('Failed to load conversations:', err)
+      }
+      setLoading(false)
+    }
     loadConversations()
   }, [])
-
-  const loadConversations = async () => {
-    try {
-      const res = await api.get('/messages/')
-      setConversations(res.data)
-    } catch { /* ignore */ }
-    setLoading(false)
-  }
 
   const handleUserSearch = async (e) => {
     const value = e.target.value
     setSearchUsers(value)
     if (value.length > 1) {
       try {
-        const res = await api.get(`/accounts/friends/?search=${value}`)
+        const res = await api.get(`/accounts/friends/?search=${encodeURIComponent(value)}`)
         setUserSearchResults(res.data)
-      } catch { setUserSearchResults([]) }
+      } catch (err) {
+        console.error('User search failed:', err)
+        setUserSearchResults([])
+      }
     } else {
       setUserSearchResults([])
     }

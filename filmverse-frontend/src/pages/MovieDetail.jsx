@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import StarRating from '../components/StarRating'
 import ReviewCard from '../components/ReviewCard'
@@ -10,7 +10,7 @@ import './MovieDetail.css'
 export default function MovieDetail() {
   const location = useLocation()
   const id = parseInt(location.pathname.split('/')[2])
-  const { isAuthenticated, user, openLoginModal } = useAuth()
+  const { isAuthenticated, openLoginModal } = useAuth()
   const navigate = useNavigate()
 
   const [movie, setMovie] = useState(null)
@@ -44,11 +44,15 @@ export default function MovieDetail() {
       try {
         const reviewsRes = await api.get(`/catalog/movies/${id}/reviews/`)
         setReviews(reviewsRes.data)
-      } catch {}
+      } catch (err) {
+        console.error('Failed to load reviews:', err)
+      }
       try {
-        const eventsRes = await api.get(`/events/?search=${movie.title}`)
+        const eventsRes = await api.get(`/events/?search=${encodeURIComponent(movie.title)}`)
         setEvents(eventsRes.data.filter(e => e.movie === movie.id))
-      } catch {}
+      } catch (err) {
+        console.error('Failed to load events:', err)
+      }
     }
     fetchExtras()
   }, [movie, id])
@@ -62,7 +66,9 @@ export default function MovieDetail() {
         setIsFav(favs.includes(movie?.id))
         const watched = res.data.profile?.watched_movies || []
         setIsWatched(watched.includes(movie?.id))
-      } catch {}
+      } catch (err) {
+        console.error('Failed to check favorite state:', err)
+      }
     }
     if (movie) checkState()
   }, [movie, isAuthenticated])
@@ -103,7 +109,9 @@ export default function MovieDetail() {
         }
       }
       setIsFav(!isFav)
-    } catch {}
+    } catch (err) {
+      console.error('Favorite toggle failed:', err)
+    }
   }
 
   const handleWatchedToggle = async () => {
@@ -115,7 +123,9 @@ export default function MovieDetail() {
         await api.post(`/accounts/watched/${id}/`)
       }
       setIsWatched(!isWatched)
-    } catch {}
+    } catch (err) {
+      console.error('Watched toggle failed:', err)
+    }
   }
 
   if (loading) {

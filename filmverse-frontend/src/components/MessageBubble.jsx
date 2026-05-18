@@ -9,7 +9,7 @@ export default function MessageBubble({ message, isOwn }) {
         )}
         <div className="message-content">{message.content}</div>
         <div className="message-meta">
-          {message.is_read && isOwn && <span className="read-receipt">✓✓</span>}
+          <span className="message-time">{message.sent_at ? new Date(message.sent_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : ''}</span>
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import './Navbar.css'
 
@@ -20,7 +20,9 @@ export default function Navbar({ toggleHamburger }) {
     api.get('/auth/me/').then(res => {
       const following = res.data.profile?.following || []
       setFollowingSet(new Set(following))
-    }).catch(() => {})
+    }).catch((err) => {
+      console.error('Failed to load following list:', err)
+    })
   }, [isAuthenticated])
 
   const handleSearch = async (e) => {
@@ -28,10 +30,11 @@ export default function Navbar({ toggleHamburger }) {
     setSearchQuery(value)
     if (value.length > 1) {
       try {
-        const response = await api.get(`/catalog/movies/?search=${value}`)
+        const response = await api.get(`/catalog/movies/?search=${encodeURIComponent(value)}`)
         setSearchResults(response.data.slice(0, 5))
         setShowSearch(true)
-      } catch {
+      } catch (err) {
+        console.error('Search failed:', err)
         setSearchResults([])
       }
     } else {
@@ -49,7 +52,6 @@ export default function Navbar({ toggleHamburger }) {
 
   const handleLogout = async () => {
     await logout()
-    navigate('/')
   }
 
   const handleFriendSearch = async (e) => {
@@ -57,9 +59,12 @@ export default function Navbar({ toggleHamburger }) {
     setFriendSearch(val)
     if (val.length > 1) {
       try {
-        const res = await api.get(`/accounts/users/?search=${val}`)
+        const res = await api.get(`/accounts/users/?search=${encodeURIComponent(val)}`)
         setFriendResults(res.data.filter(u => u.id !== user?.id))
-      } catch { setFriendResults([]) }
+      } catch (err) {
+        console.error('Friend search failed:', err)
+        setFriendResults([])
+      }
     } else {
       setFriendResults([])
     }
@@ -75,7 +80,9 @@ export default function Navbar({ toggleHamburger }) {
         await api.post(`/accounts/users/${targetId}/follow/`)
         setFollowingSet(prev => new Set(prev).add(targetId))
       }
-    } catch {}
+    } catch (err) {
+      console.error('Follow toggle failed:', err)
+    }
   }
 
   const avatarUrl = profile?.avatar || null

@@ -64,6 +64,8 @@ def event_detail(request, event_id):
 
     if request.method == 'GET':
         if event.is_private and request.user != event.creator:
+            if not request.user.is_authenticated:
+                return Response({'error': 'Authentication required'}, status=status.HTTP_401_UNAUTHORIZED)
             if request.user not in event.attendees.all():
                 my_profile = request.user.profile
                 creator_profile = event.creator.profile
@@ -166,10 +168,6 @@ def conversation_list(request):
             (Q(sender=other_user) & Q(receiver=user))
         ).order_by('-sent_at').first()
 
-        unread = Message.objects.filter(
-            sender=other_user, receiver=user, is_read=False
-        ).count()
-
         avatar = None
         if hasattr(other_user, 'profile') and other_user.profile.avatar:
             avatar = request.build_absolute_uri(other_user.profile.avatar.url)
@@ -180,7 +178,7 @@ def conversation_list(request):
             'avatar': avatar,
             'last_message': last_msg.content[:100] if last_msg else '',
             'last_message_time': last_msg.sent_at if last_msg else None,
-            'unread_count': unread,
+            'unread_count': 0,
         })
 
     conversations.sort(key=lambda x: x['last_message_time'] or '', reverse=True)
@@ -206,9 +204,6 @@ def chat_messages(request, user_id):
             (Q(sender=request.user) & Q(receiver=other_user)) |
             (Q(sender=other_user) & Q(receiver=request.user))
         ).order_by('sent_at')
-
-        unread = messages.filter(sender=other_user, receiver=request.user, is_read=False)
-        unread.update(is_read=True)
 
         serializer = MessageSerializer(messages, many=True)
         return Response(serializer.data)

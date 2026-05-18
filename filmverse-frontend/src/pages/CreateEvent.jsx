@@ -24,7 +24,9 @@ export default function CreateEvent() {
       try {
         const res = await api.get('/catalog/movies/')
         setMovies(res.data)
-      } catch { /* ignore */ }
+      } catch (err) {
+        console.error('Failed to load movies:', err)
+      }
     }
     fetchMovies()
   }, [])

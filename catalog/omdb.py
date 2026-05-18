@@ -17,8 +17,11 @@ def _parse_rating(value):
 def _omdb_request(params):
     params['apikey'] = settings.OMDB_API_KEY
     url = OMDB_BASE_URL + '?' + urlencode(params)
-    response = urlopen(url, timeout=10)
-    return json.loads(response.read())
+    try:
+        response = urlopen(url, timeout=10)
+        return json.loads(response.read())
+    except Exception as e:
+        return {'Response': 'False', 'Error': str(e)}
 
 
 def search_omdb(title):

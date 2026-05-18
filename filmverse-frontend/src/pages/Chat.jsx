@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import ChatList from '../components/ChatList'
 import MessageBubble from '../components/MessageBubble'
-import { useAuth } from '../context/AuthContext'
 import './Chat.css'
 
 export default function Chat() {
@@ -17,16 +17,27 @@ export default function Chat() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const loadConversations = async () => {
+      try {
+        const res = await api.get('/messages/')
+        setConversations(res.data)
+      } catch (err) {
+        console.error('Failed to load conversations:', err)
+      }
+    }
+
+    const loadMessages = async () => {
+      try {
+        const res = await api.get(`/messages/${userIdNum}/`)
+        setMessages(res.data)
+      } catch (err) {
+        console.error('Failed to load messages:', err)
+      }
+      setLoading(false)
+    }
+
     loadConversations()
     loadMessages()
-  }, [userIdNum])
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      loadMessages()
-      loadConversations()
-    }, 5000)
-    return () => clearInterval(interval)
   }, [userIdNum])
 
   useEffect(() => {
@@ -40,24 +51,20 @@ export default function Chat() {
       try {
         const res = await api.get(`/accounts/users/${userIdNum}/`)
         setOtherUser(res.data.user)
-      } catch {}
+      } catch (err) {
+        console.error('Failed to load other user:', err)
+      }
     }
     loadOtherUser()
   }, [userIdNum])
 
-  const loadConversations = async () => {
+  const refreshConversations = async () => {
     try {
       const res = await api.get('/messages/')
       setConversations(res.data)
-    } catch {}
-  }
-
-  const loadMessages = async () => {
-    try {
-      const res = await api.get(`/messages/${userIdNum}/`)
-      setMessages(res.data)
-    } catch {}
-    setLoading(false)
+    } catch (err) {
+      console.error('Failed to refresh conversations:', err)
+    }
   }
 
   const handleSend = async (e) => {
@@ -67,8 +74,10 @@ export default function Chat() {
       const res = await api.post(`/messages/${userIdNum}/`, { content: newMessage })
       setMessages(prev => [...prev, res.data])
       setNewMessage('')
-      loadConversations()
-    } catch {}
+      refreshConversations()
+    } catch (err) {
+      console.error('Failed to send message:', err)
+    }
   }
 
   if (loading) {
@@ -100,7 +109,7 @@ export default function Chat() {
               <MessageBubble
                 key={msg.id}
                 message={msg}
-                isOwn={msg.sender === user.id}
+                isOwn={msg.sender === user?.id}
               />
             ))
           )}
