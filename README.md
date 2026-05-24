@@ -68,7 +68,9 @@ This command fetches data from OMDb and stores movies, genres, actors, and poste
 | `admin` | `admin123` | is_staff + is_superuser |
 | `admin2` | `admin2123` | is_staff + is_superuser |
 
-All admin operations (delete users/events/reviews, import movies) are handled via the Django admin panel at **http://127.0.0.1:8000/admin**.
+All admin operations (delete users/events/reviews) are handled via the Django admin panel at **http://127.0.0.1:8000/admin**.
+
+They can Import new movies going to http://127.0.0.1:8000/admin/catalog/movie/ an importing from OMDB.
 
 ### Regular Users
 

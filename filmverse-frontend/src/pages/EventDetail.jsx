@@ -82,7 +82,7 @@ export default function EventDetail() {
             <div className="event-detail-row">
               <span className="event-detail-label">Date & Time</span>
               <span className="event-detail-value">
-                {moment(event.date_time).format('DD/MM/YYYY HH:mm')}
+                {event.date_time ? moment(event.date_time).format('DD/MM/YYYY HH:mm') : ''}
               </span>
             </div>
             {event.movie_title && (

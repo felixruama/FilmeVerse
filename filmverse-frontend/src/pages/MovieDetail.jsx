@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import StarRating from '../components/StarRating'
+import ReviewCard from '../components/ReviewCard'
+import EventCard from '../components/EventCard'
 
 
 export default function MovieDetail() {

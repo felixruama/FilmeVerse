@@ -1,0 +1,209 @@
+================================================================================
+                           FILMVERSE
+                    Plataforma Social de Cinema
+================================================================================
+
+Unidade Curricular: DIAM
+
+Autoras:
+  Carolina Torres
+  Matilde Marcelino
+  Ruama Félix
+
+================================================================================
+
+
+1. TEMA DO WEBSITE
+
+FilmVerse é uma plataforma social destinada a amantes de cinema. O seu 
+objetivo é conectar entusiastas de filmes através de funcionalidades que 
+permitam descobrir novos títulos, partilhar opiniões, organizar e participar 
+em eventos presenciais relacionados com cinema, e interagir com outros 
+utilizadores através de um sistema de seguidores e chat privado.
+
+O conceito central do projeto é o modelo "social-to-offline": o utilizador 
+descobre um filme na plataforma, lê reviews da comunidade, e pode criar 
+ou aderir a um evento presencial (como uma sessão de cinema ou uma maratona 
+de filmes), transformando a experiência individual de visionamento numa 
+atividade social e comunitária.
+
+
+2. PRINCIPAIS FUNCIONALIDADES
+
+Autenticação e Sessões
+  - Registo de novos utilizadores com username, email e password
+  - Login com sessões baseadas em cookies (sem JWT)
+  - Logout com redirecionamento automático
+  - Perfil automático criado via Django signals ao registar
+
+Catálogo de Filmes
+  - Listagem de filmes com poster, título, ano e avaliação
+  - Busca por título
+  - Filtragem por género cinematográfico
+  - Ordenação por data de adição ou número de reviews
+  - Dados importados da base de dados OMDb (Open Movie Database)
+
+Página de Detalhes do Filme
+  - Visualização do poster, sinopse, elenco, realizador, duração, géneros
+  - Avaliação IMDb integrada
+  - Sistema de avaliação por estrelas (1 a 5)
+  - Reviews escritas pelos utilizadores
+  - Eventos associados a esse filme
+  - Botão para criar evento diretamente a partir do filme
+
+Sistema de Eventos
+  - Criação de eventos com título, filme associado, data/hora, localização
+  - Eventos públicos ou privados (apenas para amigos)
+  - Confirmação/cancelamento de presença (RSVP)
+  - Lista de participantes confirmados
+  - Edição e eliminação pelo criador
+
+Perfil de Utilizador
+  - Avatar personalizável (upload de imagem)
+  - Biografia editável
+  - Estatísticas: filmes vistos, eventos criados, seguidores, a seguir
+  - Lista de filmes favoritos
+  - Lista de filmes visionados
+  - Reviews recentes
+  - Eventos próprios
+
+Sistema Social
+  - Seguir e deixar de seguir outros utilizadores
+  - Lista de amigos (seguidores mútuos)
+  - Código de amigo único para adicionar contactos
+  - Exclusão automática de administradores das pesquisas sociais
+
+Chat Privado
+  - Conversas privadas entre utilizadores
+  - Lista de conversas ativas
+  - Indicadores de mensagens não lidas
+  - Interface de chat em tempo real
+
+Painel de Administração
+  - Acesso restrito a utilizadores com flag is_staff
+  - Gestão completa da base de dados (utilizadores, filmes, eventos, reviews)
+  - Importação de filmes da API OMDb diretamente através do painel admin
+  - Interface gráfica nativa do Django Admin
+
+
+3. PONTOS FORTES E ASPECTOS INOVADORES
+
+Modelo Social-to-Offline
+  A inovação principal do FilmVerse reside na transição digital-física: 
+  ao contrário de plataformas puramente virtuais, o FilmVerse incentiva 
+  encontros presenciais através do sistema de eventos, transformando 
+  o consumo cinematográfico numa atividade social real.
+
+Arquitetura Full-Stack com Django REST + React
+  O projeto utiliza uma arquitetura moderna com separação clara entre 
+  frontend (React) e backend (Django REST Framework), comunicando via API 
+  HTTP com autenticação baseada em sessões Django.
+
+Autenticação por Sessões com Proteção CSRF
+  Em vez de JWT ou tokens, o projeto utiliza o sistema nativo de sessões 
+  do Django, com cookies HttpOnly e tokens CSRF extraídos automaticamente 
+  pelo frontend, garantindo segurança contra ataques de cross-site 
+  request forgery.
+
+Painel de Administração Integrado
+  Aproveitando o Django Admin nativo, o projeto inclui uma interface 
+  de gestão completa que permite administradores importar filmes 
+  diretamente da API OMDb, eliminar conteúdo inadequado e gerir 
+  utilizadores sem necessidade de desenvolver uma interface admin 
+  separada no frontend.
+
+Design Responsivo e Consistente
+  A utilização do Bootstrap 5 garante uma interface responsiva e 
+  consistente em todos os dispositivos, com um tema visual coerente 
+  baseado em tons escuros e acentos dourados.
+
+Organização do Código React
+  O frontend é estruturado em componentes reutilizáveis (MovieCard, 
+  EventCard, ReviewCard, StarRating) com separação clara entre páginas 
+  e componentes, facilitando a manutenção e extensibilidade.
+
+
+4. ASPETOS RELEVANTES DO CÓDIGO
+
+Backend (Django)
+
+  Signals Automáticos
+    Utilização de Django signals (post_save) para criar automaticamente 
+    um perfil de utilizador (Profile) com código de amigo único sempre 
+    que um novo User é registado. Isto garante que cada utilizador tem 
+    sempre um perfil associado sem necessidade de criar manualmente.
+
+  Serializers DRF
+    Uso extensivo de ModelSerializer para transformar modelos Django 
+    em JSON e vice-versa, com campos calculados como movie_poster nos 
+    eventos e estatísticas de perfil.
+
+  Permissões Baseadas em Sessões
+    As views verificam request.user.is_authenticated e 
+    request.user.is_staff para controlar o acesso, utilizando 
+    SessionAuthentication da DRF.
+
+  Gestão de Ficheiros
+    Utilização de Pillow para processamento de imagens de avatar, 
+    com MEDIA_URL e MEDIA_ROOT configurados para servir ficheiros 
+    estáticos em desenvolvimento.
+
+  Importação OMDb
+    Script de management command (seed_movies) e view customizada no 
+    Django Admin para importar filmes da API OMDb, criando automaticamente 
+    géneros e atores associados.
+
+Frontend (React)
+
+  Context API
+    Implementação de AuthContext para partilhar estado de autenticação 
+    (user, profile, isAuthenticated) entre componentes sem prop drilling. 
+    Extração do hook useAuth num ficheiro separado para conformidade 
+    com react-refresh.
+
+  Axios com Credenciais
+    Configuração do axios com withCredentials: true e extração automática 
+    do token CSRF dos cookies, garantindo compatibilidade total com 
+    autenticação por sessões Django.
+
+  Hooks Permitidos
+    Conforme a especificação técnica, apenas hooks nativos permitidos 
+    foram utilizados: useState, useEffect, useContext, createContext, 
+    useNavigate, useLocation. Não foi utilizado useMemo, useCallback, 
+    useReducer ou outras soluções de estado externos (Redux, Zustand).
+
+  Rotas Protegidas
+    Componente ProtectedRoute que redireciona utilizadores não 
+    autenticados para a página inicial, garantindo que páginas 
+    privadas (perfil, mensagens, criar evento) só são acessíveis 
+    após login.
+
+  CSS Consolidado
+    Todo o CSS do projeto foi consolidado num único ficheiro App.css, 
+    eliminando a dispersão de ficheiros .css individuais por componente 
+    e simplificando a manutenção dos estilos.
+
+
+5. BIBLIOTECAS E DEPENDÊNCIAS
+
+Não foram utilizadas bibliotecas adicionais para além das apresentadas 
+nos slides e tutoriais das aulas. Todas as dependências utilizadas 
+constam da Especificação Técnica do projeto.
+
+Frontend (npm)
+  npm install react-router-dom
+  npm install axios
+  npm install moment
+  npm install reactstrap
+  npm install bootstrap react-bootstrap
+
+Backend (pip)
+  pip install django
+  pip install djangorestframework
+  pip install django-cors-headers
+  pip install Pillow
+
+As dependências de desenvolvimento (vite, eslint, etc.) são ferramentas 
+de build e linting, não bibliotecas de aplicação.
+
+================================================================================

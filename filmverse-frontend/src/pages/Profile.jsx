@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import MovieCard from '../components/MovieCard'
+import ReviewCard from '../components/ReviewCard'
+import EventCard from '../components/EventCard'
 
 
 export default function Profile() {

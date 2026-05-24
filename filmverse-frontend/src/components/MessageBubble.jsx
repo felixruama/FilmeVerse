@@ -1,5 +1,3 @@
-import moment from 'moment'
-
 export default function MessageBubble({ message, isOwn }) {
   return (
     <div className={`message-wrapper ${isOwn ? 'own' : 'other'}`}>

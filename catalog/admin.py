@@ -11,6 +11,7 @@ class MovieAdmin(admin.ModelAdmin):
     list_display = ['title', 'year', 'imdb_id', 'imdb_rating']
     search_fields = ['title', 'imdb_id']
     list_filter = ['genres']
+    change_list_template = 'admin/catalog/movie/change_list.html'
 
     def get_urls(self):
         urls = super().get_urls()

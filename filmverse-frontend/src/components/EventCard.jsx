@@ -32,7 +32,7 @@ export default function EventCard({ event, onUpdate }) {
       </div>
       <div className="event-details">
         <span className="event-datetime">
-          {moment(event.date_time).format('DD/MM/YYYY HH:mm')}
+          {event.date_time ? moment(event.date_time).format('DD/MM/YYYY HH:mm') : ''}
         </span>
         {event.location && (
           <span className="event-location">{event.location}</span>
