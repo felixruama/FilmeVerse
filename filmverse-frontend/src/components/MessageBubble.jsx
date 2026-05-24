@@ -1,4 +1,4 @@
-import './MessageBubble.css'
+import moment from 'moment'
 
 export default function MessageBubble({ message, isOwn }) {
   return (

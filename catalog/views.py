@@ -9,7 +9,7 @@ from .serializers import (
     GenreSerializer, ActorSerializer, MovieListSerializer,
     MovieDetailSerializer, ReviewSerializer, ReviewCreateSerializer
 )
-from .omdb import search_omdb, import_movie_by_id
+
 
 
 @api_view(['GET'])
@@ -95,7 +95,7 @@ def review_update_delete(request, review_id):
     if not request.user.is_authenticated:
         return Response({'error': 'Authentication required'}, status=status.HTTP_401_UNAUTHORIZED)
 
-    if review.user != request.user and not request.user.is_staff:
+    if review.user != request.user:
         return Response({'error': 'Not authorized'}, status=status.HTTP_403_FORBIDDEN)
 
     if request.method == 'PUT':
@@ -110,30 +110,4 @@ def review_update_delete(request, review_id):
         return Response({'message': 'Review deleted'}, status=status.HTTP_204_NO_CONTENT)
 
 
-@api_view(['POST'])
-def omdb_search(request):
-    if not request.user.is_staff:
-        return Response({'error': 'Staff only'}, status=status.HTTP_403_FORBIDDEN)
 
-    title = request.data.get('title', '')
-    if not title:
-        return Response({'error': 'Title required'}, status=status.HTTP_400_BAD_REQUEST)
-
-    results = search_omdb(title)
-    return Response(results)
-
-
-@api_view(['POST'])
-def omdb_import(request):
-    if not request.user.is_staff:
-        return Response({'error': 'Staff only'}, status=status.HTTP_403_FORBIDDEN)
-
-    imdb_id = request.data.get('imdb_id', '')
-    if not imdb_id:
-        return Response({'error': 'imdb_id required'}, status=status.HTTP_400_BAD_REQUEST)
-
-    movie = import_movie_by_id(imdb_id)
-    if movie:
-        serializer = MovieDetailSerializer(movie)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-    return Response({'error': 'Failed to import movie'}, status=status.HTTP_400_BAD_REQUEST)

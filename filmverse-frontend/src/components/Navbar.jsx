@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
-import './Navbar.css'
+
 
 export default function Navbar({ toggleHamburger }) {
   const { isAuthenticated, user, profile, logout, openLoginModal } = useAuth()

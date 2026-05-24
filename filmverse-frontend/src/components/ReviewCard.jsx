@@ -1,6 +1,5 @@
 import moment from 'moment'
 import StarRating from './StarRating'
-import './ReviewCard.css'
 
 export default function ReviewCard({ review }) {
   return (

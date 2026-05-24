@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import './StarRating.css'
 
 export default function StarRating({ rating, onChange, readonly = false }) {
   const [hover, setHover] = useState(0)

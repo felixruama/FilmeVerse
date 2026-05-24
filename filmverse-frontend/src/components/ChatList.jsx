@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import moment from 'moment'
-import './ChatList.css'
 
 export default function ChatList({ conversations, activeUserId }) {
   const navigate = useNavigate()

@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import api from '../api/axios'
-import './CreateEvent.css'
 
 export default function CreateEvent() {
   const navigate = useNavigate()

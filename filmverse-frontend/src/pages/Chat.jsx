@@ -4,7 +4,6 @@ import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import ChatList from '../components/ChatList'
 import MessageBubble from '../components/MessageBubble'
-import './Chat.css'
 
 export default function Chat() {
   const location = useLocation()

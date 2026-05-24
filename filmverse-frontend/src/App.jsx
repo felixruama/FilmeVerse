@@ -17,7 +17,6 @@ import Profile from './pages/Profile'
 import UserProfile from './pages/UserProfile'
 import Messages from './pages/Messages'
 import Chat from './pages/Chat'
-import ImportMovies from './pages/ImportMovies'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.css'
 
@@ -74,7 +73,6 @@ function AppLayout() {
             <Route path="/perfil/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
             <Route path="/mensagens" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
             <Route path="/mensagens/:userId" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
-            <Route path="/importar" element={<ProtectedRoute><ImportMovies /></ProtectedRoute>} />
             <Route path="*" element={<Redirect to="/" />} />
           </Routes>
         </div>

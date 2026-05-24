@@ -52,14 +52,13 @@ export function AuthProvider({ children }) {
   }
 
   const isAuthenticated = !!user
-  const isStaff = user?.is_staff || false
 
   const openLoginModal = () => setShowLoginModal(true)
   const closeLoginModal = () => setShowLoginModal(false)
 
   return (
     <AuthContext.Provider value={{
-      user, profile, loading, isAuthenticated, isStaff,
+      user, profile, loading, isAuthenticated,
       login, register, logout, updateProfile,
       showLoginModal, openLoginModal, closeLoginModal
     }}>

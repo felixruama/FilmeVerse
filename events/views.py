@@ -81,7 +81,7 @@ def event_detail(request, event_id):
     if request.method == 'PUT':
         if not request.user.is_authenticated:
             return Response({'error': 'Authentication required'}, status=status.HTTP_401_UNAUTHORIZED)
-        if request.user != event.creator and not request.user.is_staff:
+        if request.user != event.creator:
             return Response({'error': 'Not authorized'}, status=status.HTTP_403_FORBIDDEN)
 
         serializer = EventCreateSerializer(event, data=request.data, partial=True)
@@ -93,7 +93,7 @@ def event_detail(request, event_id):
     if request.method == 'DELETE':
         if not request.user.is_authenticated:
             return Response({'error': 'Authentication required'}, status=status.HTTP_401_UNAUTHORIZED)
-        if request.user != event.creator and not request.user.is_staff:
+        if request.user != event.creator:
             return Response({'error': 'Not authorized'}, status=status.HTTP_403_FORBIDDEN)
 
         event.delete()

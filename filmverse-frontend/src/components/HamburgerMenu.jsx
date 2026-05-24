@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import './HamburgerMenu.css'
 
 export default function HamburgerMenu({ isOpen, onClose }) {
-  const { isAuthenticated, isStaff, logout } = useAuth()
+  const { isAuthenticated, logout } = useAuth()
 
   const handleLogout = async () => {
     await logout()
@@ -34,11 +33,6 @@ export default function HamburgerMenu({ isOpen, onClose }) {
               <Link to="/mensagens" className="menu-link" onClick={onClose}>
                 <span className="me-2">&#128172;</span> Messages
               </Link>
-              {isStaff && (
-                <Link to="/importar" className="menu-link" onClick={onClose}>
-                  <span className="me-2">&#128218;</span> Import Movies
-                </Link>
-              )}
             </>
           )}
           {!isAuthenticated ? (

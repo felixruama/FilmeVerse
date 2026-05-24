@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import './LoginModal.css'
 
 export default function LoginModal() {
   const { showLoginModal, closeLoginModal } = useAuth()

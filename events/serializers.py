@@ -7,12 +7,13 @@ class EventSerializer(serializers.ModelSerializer):
     attendee_count = serializers.SerializerMethodField()
     is_attending = serializers.SerializerMethodField()
     movie_title = serializers.SerializerMethodField()
+    movie_poster = serializers.SerializerMethodField()
     attendees_list = serializers.SerializerMethodField()
 
     class Meta:
         model = Event
         fields = ['id', 'title', 'description', 'date_time', 'location',
-                  'movie', 'movie_title', 'creator', 'creator_username',
+                  'movie', 'movie_title', 'movie_poster', 'creator', 'creator_username',
                   'is_private', 'attendees', 'attendee_count', 'attendees_list',
                   'is_attending', 'created_at']
         read_only_fields = ['creator', 'attendees']
@@ -32,6 +33,11 @@ class EventSerializer(serializers.ModelSerializer):
     def get_movie_title(self, obj):
         if obj.movie:
             return obj.movie.title
+        return None
+
+    def get_movie_poster(self, obj):
+        if obj.movie and obj.movie.poster_url and obj.movie.poster_url != 'N/A':
+            return obj.movie.poster_url
         return None
 
     def get_attendees_list(self, obj):

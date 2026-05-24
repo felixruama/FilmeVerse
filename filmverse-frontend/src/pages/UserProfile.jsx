@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import MovieCard from '../components/MovieCard'
-import './Profile.css'
 
 export default function UserProfile() {
   const location = useLocation()

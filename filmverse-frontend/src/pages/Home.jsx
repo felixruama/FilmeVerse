@@ -1,9 +1,8 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import MovieCard from '../components/MovieCard'
-import './Home.css'
 
 export default function Home() {
   const [newMovies, setNewMovies] = useState([])
@@ -86,15 +85,13 @@ export default function Home() {
     })
   }
 
-  const genreMovies = useMemo(() => {
-    const all = [...newMovies, ...trendingMovies]
-    const seen = new Set()
-    return all.filter(m => {
-      if (seen.has(m.id)) return false
-      seen.add(m.id)
-      return true
-    })
-  }, [newMovies, trendingMovies])
+  const allMovies = [...newMovies, ...trendingMovies]
+  const seen = new Set()
+  const genreMovies = allMovies.filter(m => {
+    if (seen.has(m.id)) return false
+    seen.add(m.id)
+    return true
+  })
 
   const renderCarousel = (title, movies) => {
     if (loading) return null

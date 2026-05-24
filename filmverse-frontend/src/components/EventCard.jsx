@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import moment from 'moment'
-import './EventCard.css'
 
 export default function EventCard({ event, onUpdate }) {
   const navigate = useNavigate()

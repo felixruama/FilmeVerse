@@ -68,7 +68,7 @@ def me_view(request):
 @api_view(['GET'])
 def user_list(request):
     query = request.GET.get('search', '')
-    users = User.objects.filter(username__icontains=query).exclude(id=request.user.id)
+    users = User.objects.filter(username__icontains=query).exclude(id=request.user.id).exclude(is_staff=True)
     serializer = UserListSerializer(users, many=True, context={'request': request})
     return Response(serializer.data)
 
@@ -243,7 +243,7 @@ def friends_list(request):
     follower_ids = set(profile.followers.values_list('id', flat=True))
     mutual_ids = following_ids & follower_ids
 
-    users = User.objects.filter(profile__id__in=mutual_ids)
+    users = User.objects.filter(profile__id__in=mutual_ids).exclude(is_staff=True)
     query = request.GET.get('search', '')
     if query:
         users = users.filter(username__icontains=query)

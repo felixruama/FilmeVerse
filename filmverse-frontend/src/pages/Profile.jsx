@@ -3,9 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import MovieCard from '../components/MovieCard'
-import EventCard from '../components/EventCard'
-import ReviewCard from '../components/ReviewCard'
-import './Profile.css'
+
 
 export default function Profile() {
   const { user, profile, updateProfile } = useAuth()

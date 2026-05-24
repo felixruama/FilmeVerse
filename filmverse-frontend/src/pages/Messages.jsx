@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/axios'
 import ChatList from '../components/ChatList'
-import './Messages.css'
 
 export default function Messages() {
   const [conversations, setConversations] = useState([])

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
-import './MovieCard.css'
+
 
 export default function MovieCard({ movie, isFavorite, onFavoriteToggle }) {
   const navigate = useNavigate()

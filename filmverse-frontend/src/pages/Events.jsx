@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import api from '../api/axios'
 import EventCard from '../components/EventCard'
-import './Events.css'
 
 export default function Events() {
   const [events, setEvents] = useState([])
