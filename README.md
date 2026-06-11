@@ -102,7 +102,7 @@ All admin operations (delete users, events, reviews, and import movies from OMDb
 source venv/bin/activate
 python manage.py shell -c "
 from django.contrib.auth.models import User
-for u in User.objects.all():![Uploading Captura de Tela 2026-06-11 às 01.06.17.png…]()
+for u in User.objects.all():
 
     print(f'ID:{u.id} | {u.username} | staff:{u.is_staff} | super:{u.is_superuser}')
 "
