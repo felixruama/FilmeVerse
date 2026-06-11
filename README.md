@@ -102,7 +102,8 @@ All admin operations (delete users, events, reviews, and import movies from OMDb
 source venv/bin/activate
 python manage.py shell -c "
 from django.contrib.auth.models import User
-for u in User.objects.all():
+for u in User.objects.all():![Uploading Captura de Tela 2026-06-11 às 01.06.17.png…]()
+
     print(f'ID:{u.id} | {u.username} | staff:{u.is_staff} | super:{u.is_superuser}')
 "
 ```
@@ -129,3 +130,20 @@ This creates a user with both `is_staff=True` and `is_superuser=True`.
 3. Log in with your superuser credentials.
 4. Go to **Users** → Select a user → Check **Staff status** and optionally **Superuser status** → Save.
 
+## Application Screenshots
+
+### Home Page:
+
+<img width="1278" height="707" alt="Captura de Tela 2026-06-11 às 01 06 41" src="https://github.com/user-attachments/assets/8cca1421-1080-4ca8-8ee6-312b4f5aea35" />
+
+### User Profile:
+
+<img width="1273" height="708" alt="Captura de Tela 2026-06-11 às 01 07 24" src="https://github.com/user-attachments/assets/f90b3958-f90b-46df-b6fd-0894280f1020" />
+
+### Private Messages:
+
+<img width="1276" height="707" alt="Captura de Tela 2026-06-11 às 01 11 22" src="https://github.com/user-attachments/assets/e90ce178-eac1-4183-bc44-c392429963f6" />
+
+### Events:
+
+<img width="1273" height="703" alt="Captura de Tela 2026-06-11 às 01 12 03" src="https://github.com/user-attachments/assets/c7aa0a32-3ae5-4b89-8bdb-bd9d307ebf3a" />
